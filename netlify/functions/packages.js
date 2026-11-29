@@ -1,11 +1,4 @@
-
-export default async (request, context) => {
-  if (request.method !== "GET") {
-    return new Response("Method Not Allowed", {
-      status: 405
-    });
-  }
-
+exports.handler = async () => {
   try {
     const response = await fetch(
       "https://certnew.com/api/v1/packages"
@@ -13,22 +6,25 @@ export default async (request, context) => {
 
     const data = await response.json();
 
-    return new Response(JSON.stringify(data), {
-      status: response.status,
+    return {
+      statusCode: response.status,
       headers: {
         "Content-Type": "application/json",
         "Cache-Control": "no-store"
-      }
-    });
+      },
+      body: JSON.stringify(data)
+    };
   } catch (error) {
-    return new Response(
-      JSON.stringify({ error: "Không thể kết nối Certnew" }),
-      {
-        status: 502,
-        headers: {
-          "Content-Type": "application/json"
-        }
-      }
-    );
+    return {
+      statusCode: 502,
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        ok: false,
+        error: "CERTNEW_CONNECTION_FAILED",
+        message: error.message
+      })
+    };
   }
 };
